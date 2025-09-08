@@ -1,0 +1,9 @@
+server:
+  port: 8080
+
+app:
+  jwt:
+    issuer: https://example.your-issuer
+    access-token-ttl: PT15M   # Access 15분
+    refresh-token-ttl: P7D    # Refresh 7일
+    kid: 064ec562-2f2c-45f4-8fc2-8a97887ee766

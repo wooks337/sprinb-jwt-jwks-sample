@@ -1,0 +1,47 @@
+@baseUrl = http://localhost:8080
+
+### 0) Public 핑 테스트
+GET {{baseUrl}}/api/public/ping
+
+### 1) 로그인 → Access/Refresh 토큰 발급
+POST {{baseUrl}}/api/auth/token
+Content-Type: application/json
+
+{
+  "username": "driver",
+  "password": "pass1234"
+}
+
+> {%
+// 응답에서 access_token / refresh_token 추출해 전역 변수로 저장
+    client.log("access_token, refresh_token 저장 완료");
+    client.global.set("test-access-token", response.body.access_token);
+    client.global.set("test-refresh-token", response.body.refresh_token);
+%}
+
+
+###  2) 보호 API 호출 (Access 토큰 사용)
+GET {{baseUrl}}/api/me
+Content-Type: application/json
+Authorization: Bearer {{test-access-token}}
+
+###
+# 3) Refresh 토큰으로 Access 재발급
+# @name refresh
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "{{refresh_token}}"
+}
+
+> {%
+// 새 access_token 갱신
+//const data = JSON.parse(response.body);
+client.global.set("access_token", response.body.data.accessToken);
+client.log("access_token 갱신 완료");
+%}
+
+###
+# 4) JWKS 공개키 확인
+GET {{baseUrl}}/.well-known/jwks.json
